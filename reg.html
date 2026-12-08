@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, viewport-fit=cover" />
+  <title>用户注册</title>
+  <style>
+    :root {
+      --bg-app: #0E1020;
+      --bg-panel: #1E2238;
+      --bg-input: #12152A;
+      --bg-input-focus: #191D36;
+      --border: #2C3350;
+      --border-strong: #414A75;
+      --border-input: #4C5580;
+      --text-1: #F1F3FF;
+      --text-2: #A9B1CE;
+      --text-3: #8089B0;
+      --accent: #7C5CFF;
+      --accent-solid: #6B4FE8;
+      --accent-blue: #4A7DFF;
+      --accent-hover: #8F73FF;
+      --accent-press: #5B41D6;
+      --gold: #E8BC5C;
+      --grad-0: #3A2273;
+      --grad-1: #4B3FD0;
+      --grad-2: #2E9BD6;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg-app);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .box {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 32px 24px;
+    }
+    .brand { text-align: center; margin-bottom: 28px; }
+    .brand-line {
+      display: block;
+      width: 64px;
+      height: 3px;
+      margin: 0 auto 16px;
+      background: linear-gradient(90deg, var(--grad-0), var(--grad-1), var(--grad-2));
+      border-radius: 2px;
+    }
+    .title { font-size: 22px; font-weight: 700; color: var(--text-1); letter-spacing: 2px; }
+    .subtitle { font-size: 12px; color: var(--text-3); margin-top: 6px; letter-spacing: 1px; }
+    .form-item { margin-bottom: 18px; }
+    .label { display: block; font-size: 13px; color: var(--text-2); margin-bottom: 7px; }
+    .input {
+      width: 100%; height: 46px; border: 1px solid var(--border-input); border-radius: 6px;
+      padding: 0 12px; font-size: 15px; outline: none; background: var(--bg-input);
+      color: var(--text-1); caret-color: var(--accent-blue);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .input::placeholder { color: var(--text-3); }
+    .input:focus { border-color: var(--accent-blue); background: var(--bg-input-focus); }
+    .captcha-row { display: flex; align-items: center; gap: 10px; }
+    .captcha-input { flex: 1; }
+    .captcha-img {
+      width: 120px; height: 46px; border-radius: 6px; cursor: pointer;
+      border: 1px solid var(--border-input); flex-shrink: 0; background: var(--bg-input);
+    }
+    .tip { font-size: 12px; color: var(--text-3); margin-top: 5px; }
+    .tip-warn { color: var(--gold); }
+    .btn {
+      width: 100%; height: 48px; line-height: 48px; background: var(--accent-solid); color: #fff;
+      border: none; border-radius: 6px; font-size: 16px; margin-top: 8px; cursor: pointer;
+      letter-spacing: 4px; position: relative; overflow: hidden; transition: background 0.15s;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn:active { background: var(--accent-press); }
+    .btn:disabled { background: #191C30; color: #565E80; cursor: not-allowed; }
+    .btn::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--grad-1), var(--grad-2));
+    }
+    .hidden { display: none; }
+
+    /* 全局提示弹层（toast） */
+    .toast {
+      position: fixed;
+      left: 50%;
+      top: 45%;
+      transform: translate(-50%, -50%);
+      max-width: 80%;
+      padding: 14px 22px;
+      background: #232842;
+      color: var(--text-1);
+      border: 1px solid var(--border-strong);
+      font-size: 14px;
+      line-height: 1.5;
+      border-radius: 6px;
+      z-index: 9999;
+      text-align: center;
+      word-break: break-all;
+      opacity: 0;
+      transition: opacity 0.2s;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="brand">
+      <span class="brand-line"></span>
+      <div class="title">扫拍注册</div>
+      <div class="subtitle">SAOPAI · CHANNEL ACCESS</div>
+    </div>
+
+    <!-- 渠道输入框：URL 有 channel 时隐藏 -->
+    <div class="form-item" id="channelItem">
+      <label class="label">渠道编号</label>
+      <input class="input" id="channelInput" type="number" placeholder="请输入渠道编号" />
+      <div class="tip tip-warn" id="channelTip">请联系你的购买人获取渠道编号</div>
+    </div>
+
+    <div class="form-item">
+      <label class="label">账号</label>
+      <input class="input" id="accountInput" type="text" placeholder="请输入账号" />
+    </div>
+
+    <div class="form-item">
+      <label class="label">密码</label>
+      <input class="input" id="passwordInput" type="password" placeholder="请输入密码" />
+    </div>
+
+    <div class="form-item">
+      <label class="label">图形验证码</label>
+      <div class="captcha-row">
+        <input class="input captcha-input" id="captchaInput" type="text" placeholder="请输入验证码" />
+        <img class="captcha-img" id="captchaImg" alt="验证码" title="点击刷新" />
+      </div>
+    </div>
+
+    <button class="btn" id="submitBtn" type="button">注 册</button>
+  </div>
+
+  <!-- 全局提示弹层 -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ====== 后端接口基础地址（部署时按实际地址修改）======
+    var BASE_URL = 'http://127.0.0.1:88/api';
+
+    var captchaId = '';
+    var channelFromUrl = null;
+
+    // ====== 渠道参数读取 ======
+    function getQuery(name) {
+      var reg = new RegExp('(^|&)' + name + '=([^&]*)(&|$)');
+      var r = window.location.search.substr(1).match(reg);
+      if (r != null) return decodeURIComponent(r[2]);
+      return null;
+    }
+
+    function initChannel() {
+      var channel = getQuery('channel');
+      if (channel && channel !== '') {
+        // URL 存在 channel：自动读取并隐藏渠道输入框
+        channelFromUrl = channel;
+        document.getElementById('channelItem').classList.add('hidden');
+        document.getElementById('channelTip').classList.add('hidden');
+      } else {
+        // URL 不存在 channel：展示渠道输入框 + 提示
+        channelFromUrl = null;
+        document.getElementById('channelItem').classList.remove('hidden');
+        document.getElementById('channelTip').classList.remove('hidden');
+      }
+    }
+
+    // ====== 图形验证码 ======
+    function loadCaptcha() {
+      fetch(BASE_URL + '/v1/channel/auth/captcha')
+        .then(function (res) { return res.json(); })
+        .then(function (json) {
+          if (json.code === 200 && json.data) {
+            captchaId = json.data.captchaId;
+            document.getElementById('captchaImg').src = 'data:image/png;base64,' + json.data.img;
+          } else {
+            showToast('验证码加载失败');
+          }
+        })
+        .catch(function () { showToast('网络异常，请稍后重试'); });
+    }
+
+    function showTip(msg) {
+      var el = document.getElementById('channelTip');
+      el.classList.remove('hidden');
+      el.textContent = msg;
+    }
+
+    // ====== 全局弹窗提示（toast） ======
+    var toastTimer = null;
+    function showToast(msg) {
+      var el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        el.classList.remove('show');
+      }, 2000);
+    }
+
+    // ====== 注册提交 ======
+    function getChannel() {
+      if (channelFromUrl) return channelFromUrl;
+      var v = document.getElementById('channelInput').value.trim();
+      return v;
+    }
+
+    function doRegister() {
+      var account = document.getElementById('accountInput').value.trim();
+      var password = document.getElementById('passwordInput').value;
+      var captchaCode = document.getElementById('captchaInput').value.trim();
+      var channel = getChannel();
+
+      if (!channel) { showToast('请输入渠道编号'); return; }
+      if (!account) { showToast('请输入账号'); return; }
+      if (!password) { showToast('请输入密码'); return; }
+      if (!captchaCode) { showToast('请输入验证码'); return; }
+
+      var btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.textContent = '提交中...';
+
+      var payload = {
+        channel: Number(channel),
+        account: account,
+        password: password,
+        captchaId: captchaId,
+        captchaCode: captchaCode
+      };
+
+      fetch(BASE_URL + '/v1/channel/register/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+        .then(function (res) { return res.json(); })
+        .then(function (json) {
+          if (json.code === 200) {
+            // 注册成功，跳转下载页
+            window.location.href = 'download.html';
+          } else {
+            var msg = json.msg || '注册失败';
+            showToast(msg);
+            loadCaptcha();
+            btn.disabled = false;
+            btn.textContent = '注 册';
+            document.getElementById('captchaInput').value = '';
+          }
+        })
+        .catch(function () {
+          showToast('网络异常，请稍后重试');
+          btn.disabled = false;
+          btn.textContent = '注 册';
+        });
+    }
+
+    document.getElementById('captchaImg').addEventListener('click', loadCaptcha);
+    document.getElementById('submitBtn').addEventListener('click', doRegister);
+
+    // 初始化
+    initChannel();
+    loadCaptcha();
+  </script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, viewport-fit=cover" />
+  <title>软件下载</title>
+  <style>
+    :root {
+      --bg-app: #0E1020;
+      --bg-panel: #1E2238;
+      --bg-elevated: #232842;
+      --border: #2C3350;
+      --border-strong: #414A75;
+      --text-1: #F1F3FF;
+      --text-2: #A9B1CE;
+      --text-3: #8089B0;
+      --accent: #7C5CFF;
+      --accent-solid: #6B4FE8;
+      --accent-hover: #8F73FF;
+      --accent-press: #5B41D6;
+      --cyan: #5FD8FF;
+      --gold: #E8BC5C;
+      --danger: #FF6B7A;
+      --success: #46D6A0;
+      --grad-0: #3A2273;
+      --grad-1: #4B3FD0;
+      --grad-2: #2E9BD6;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg-app);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .box {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 36px 24px;
+      text-align: center;
+    }
+    .brand-line {
+      display: block;
+      width: 64px;
+      height: 3px;
+      margin: 0 auto 16px;
+      background: linear-gradient(90deg, var(--grad-0), var(--grad-1), var(--grad-2));
+      border-radius: 2px;
+    }
+    .title { font-size: 22px; font-weight: 700; color: var(--text-1); letter-spacing: 2px; }
+    .subtitle { font-size: 13px; color: var(--text-3); margin: 8px 0 28px; }
+    .pwd-tip {
+      display: block; font-size: 14px; color: var(--gold); margin-bottom: 24px;
+      background: #262138; border: 1px solid var(--border-strong);
+      padding: 12px; border-radius: 6px; letter-spacing: 1px;
+    }
+    .pwd-tip.hidden { display: none; }
+    .btn {
+      width: 100%; height: 48px; line-height: 48px; background: var(--accent-solid); color: #fff;
+      border: none; border-radius: 6px; font-size: 16px; cursor: pointer; margin-bottom: 12px;
+      letter-spacing: 2px; position: relative; overflow: hidden; transition: background 0.15s;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn:active { background: var(--accent-press); }
+    .btn::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--grad-1), var(--grad-2));
+    }
+    .btn-copy { background: #232842; color: var(--text-2); border: 1px solid var(--border-strong); }
+    .btn-copy:hover { background: #2E3554; color: var(--text-1); }
+    .btn-copy::before { display: none; }
+    .btn:disabled { background: #191C30; color: #565E80; cursor: not-allowed; border: none; }
+    .btn:disabled::before { display: none; }
+    .empty-tip { font-size: 14px; color: var(--danger); margin-bottom: 20px; }
+    .empty-tip.hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <span class="brand-line"></span>
+    <div class="title">软件下载</div>
+    <div class="subtitle">注册成功，请下载软件开始使用</div>
+
+    <div class="empty-tip hidden" id="emptyTip">下载地址未配置</div>
+    <div class="pwd-tip hidden" id="pwdTip">下载链接密码：<span id="pwdText"></span></div>
+
+    <button class="btn" id="downloadBtn" type="button">下 载</button>
+    <button class="btn btn-copy" id="copyBtn" type="button">复制下载地址</button>
+  </div>
+
+  <script>
+    // ====== 后端接口基础地址（部署时按实际地址修改）======
+    var BASE_URL = 'http://127.0.0.1:88/api';
+
+    var downloadUrl = '';
+    var downloadPassword = '';
+
+    // ====== 加载下载信息（无需登录权限）======
+    function loadDownloadInfo() {
+      fetch(BASE_URL + '/v1/channel/register/download')
+        .then(function (res) { return res.json(); })
+        .then(function (json) {
+          if (json.code === 200 && json.data) {
+            downloadUrl = json.data.dowloadUrl || '';
+            downloadPassword = json.data.password || '';
+            render();
+          } else {
+            showEmpty();
+          }
+        })
+        .catch(function () { showEmpty(); });
+    }
+
+    function showEmpty() {
+      document.getElementById('emptyTip').classList.remove('hidden');
+      document.getElementById('downloadBtn').disabled = true;
+      document.getElementById('copyBtn').disabled = true;
+    }
+
+    function render() {
+      if (!downloadUrl) {
+        // 下载地址为空：提示未配置，禁用按钮
+        showEmpty();
+        return;
+      }
+      // 有下载地址
+      document.getElementById('downloadBtn').disabled = false;
+      document.getElementById('copyBtn').disabled = false;
+      // 有下载密码则展示提示
+      if (downloadPassword) {
+        document.getElementById('pwdText').textContent = downloadPassword;
+        document.getElementById('pwdTip').classList.remove('hidden');
+      } else {
+        document.getElementById('pwdTip').classList.add('hidden');
+      }
+    }
+
+    // 下载按钮：跳转下载链接
+    document.getElementById('downloadBtn').addEventListener('click', function () {
+      if (!downloadUrl) return;
+      window.location.href = downloadUrl;
+    });
+
+    // 复制按钮：复制下载地址到剪贴板
+    document.getElementById('copyBtn').addEventListener('click', function () {
+      if (!downloadUrl) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(downloadUrl).then(function () {
+          showCopyResult('复制成功');
+        }).catch(function () {
+          fallbackCopy(downloadUrl);
+        });
+      } else {
+        fallbackCopy(downloadUrl);
+      }
+    });
+
+    function fallbackCopy(text) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      showCopyResult(ok ? '复制成功' : '复制失败，请手动复制');
+    }
+
+    function showCopyResult(msg) {
+      var tip = document.getElementById('pwdTip');
+      var old = tip.textContent;
+      tip.classList.remove('hidden');
+      tip.textContent = msg;
+      setTimeout(function () {
+        tip.textContent = downloadPassword ? ('下载链接密码：' + downloadPassword) : '';
+        if (!downloadPassword) tip.classList.add('hidden');
+      }, 1500);
+    }
+
+    loadDownloadInfo();
+  </script>
+</body>
+</html>
